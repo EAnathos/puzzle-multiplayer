@@ -18,6 +18,7 @@ export interface PieceGeometry {
   bgY: number;
   bgW: number;
   bgH: number;
+  d: string; // contour SVG de la pièce, dans sa boîte
   clip: string;
 }
 
@@ -86,7 +87,7 @@ export function pieceGeometry(
 ): PieceGeometry {
   const { w: cellW, h: cellH } = cell;
   const pad = Math.ceil(0.34 * Math.max(cellW, cellH));
-  const clip = piecePath(pieceEdges(row, col, grid), cellW, cellH, pad);
+  const d = piecePath(pieceEdges(row, col, grid), cellW, cellH, pad);
   return {
     cellW,
     cellH,
@@ -97,7 +98,8 @@ export function pieceGeometry(
     bgY: pad - row * cellH + cover.y,
     bgW: cover.w,
     bgH: cover.h,
-    clip: `path('${clip}')`,
+    d,
+    clip: `path('${d}')`,
   };
 }
 
