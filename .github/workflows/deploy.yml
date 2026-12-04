@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 jobs:
   deploy:
@@ -16,11 +17,11 @@ jobs:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
-          passphrase: ${{ secrets.SSH_KEY_PASS }}
           script: |
+            set -e
             cd ~/eanathos/puzzle-multiplayer
             git pull
-            npm install
+            npm ci --no-audit --no-fund
             npm run build
-            pm2 restart puzzle-multiplayer || PORT=3005 pm2 start server/src/index.ts --name puzzle-multiplayer --interpreter ./node_modules/.bin/tsx
+            pm2 startOrRestart ecosystem.config.cjs --update-env
             pm2 save

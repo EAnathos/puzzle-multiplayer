@@ -39,6 +39,8 @@ import {
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const clientDist = join(__dirname, "../../client/dist");
 const PORT = Number(process.env.PORT) || 3000;
+// En prod derrière nginx : HOST=127.0.0.1 pour ne pas exposer le port directement.
+const HOST = process.env.HOST || undefined;
 
 const app = express();
 const httpServer = createServer(app);
@@ -374,6 +376,6 @@ io.on("connection", (socket) => {
 });
 
 startCleanup();
-httpServer.listen(PORT, () => {
-  console.log(`Puzzle multiplayer sur http://localhost:${PORT}`);
+httpServer.listen(PORT, HOST, () => {
+  console.log(`Puzzle multiplayer sur http://${HOST ?? "localhost"}:${PORT}`);
 });
