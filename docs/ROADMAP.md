@@ -52,13 +52,9 @@ Rendre l'expérience agréable et robuste.
 
 Idées pour aller plus loin.
 
-- [ ] Pièces à tenons/mortaises (forme jigsaw) et rotation.
+- [ ] Pièces à tenons/mortaises (forme jigsaw).
 - [ ] Assemblage de groupes de pièces déplacés ensemble.
-- [ ] Chat texte / emojis.
 - [ ] Zoom et déplacement du plateau.
-- [ ] Sons et effets visuels au placement.
-- [ ] Sauvegarde / reprise d'une partie (persistance).
-- [ ] Mise à l'échelle multi-serveurs (Redis).
 
 ## Définition de « terminé » pour le MVP
 

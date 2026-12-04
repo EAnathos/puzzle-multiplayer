@@ -54,7 +54,7 @@ Piece
 ```
 
 > Évolution possible : pièces à **tenons/mortaises** (forme jigsaw classique)
-> via des masques SVG, et **rotation** des pièces (angle 0/90/180/270).
+> via des masques SVG.
 
 ## Placement et magnétisme (snapping)
 

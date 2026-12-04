@@ -60,5 +60,6 @@ Puis ouvre **http://localhost:5173**.
 ## Périmètre
 
 Le MVP couvre les phases 0 à 3 de la [feuille de route](docs/ROADMAP.md) :
-lobby, puzzle jouable, temps réel complet et finitions. Les idées « hors MVP »
-(pièces jigsaw, rotation, chat, zoom, persistance…) ne sont pas incluses.
+lobby, puzzle jouable, temps réel complet et finitions, ainsi qu'une partie des
+bonus de la phase 4 (pièces jigsaw, groupes, zoom). L'état des parties reste en
+mémoire : un redémarrage du serveur les efface.
