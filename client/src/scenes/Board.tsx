@@ -21,6 +21,7 @@ import {
   type Player,
 } from "../../../shared/types.ts";
 import { buildGeometries, coverFit, type PieceGeometry } from "../puzzle/shape.ts";
+import { SHADOW_MARGIN, usePieceBitmaps } from "../puzzle/bitmaps.ts";
 import type { Completion } from "../App.tsx";
 
 const CURSOR_MS = 45;
@@ -81,6 +82,8 @@ export function Board({ game, myId, completion, onReplay, onLocalMove }: BoardPr
   const [animate, setAnimate] = useState(true);
   const still = useStillFrame(image.url, isGif);
   const displayUrl = isGif && !animate && still ? still : image.url;
+  // Pièces pré-découpées pour les images fixes (et un GIF mis en pause).
+  const bitmaps = usePieceBitmaps(displayUrl, shapes, !isGif || (!animate && !!still));
   const [showGuide, setShowGuide] = useState(false);
   const [inviteMsg, setInviteMsg] = useState("");
   const placed = useMemo(() => wellPlacedSet(game.pieces).size, [game.pieces]);
@@ -487,6 +490,7 @@ export function Board({ game, myId, completion, onReplay, onLocalMove }: BoardPr
             cellW={cellW}
             cellH={cellH}
             url={displayUrl}
+            bitmaps={bitmaps}
             myId={myId}
             players={game.players}
             lite={isGif && animate}
@@ -589,6 +593,7 @@ export function Board({ game, myId, completion, onReplay, onLocalMove }: BoardPr
                 id={p.id}
                 geom={shapes.get(p.id)!}
                 url={displayUrl}
+                src={bitmaps?.get(p.id)}
                 dragging={trayDrag?.pieceId === p.id}
                 onDown={onTrayDown}
                 onMove={onTrayMove}
@@ -616,19 +621,12 @@ export function Board({ game, myId, completion, onReplay, onLocalMove }: BoardPr
                 height: geom.boxH * s,
               }}
             >
-              <div
-                style={{
-                  width: geom.boxW,
-                  height: geom.boxH,
-                  transform: `scale(${s})`,
-                  transformOrigin: "top left",
-                  backgroundImage: `url(${displayUrl})`,
-                  backgroundSize: `${geom.bgW}px ${geom.bgH}px`,
-                  backgroundPosition: `${geom.bgX}px ${geom.bgY}px`,
-                  clipPath: geom.clip,
-                  WebkitClipPath: geom.clip,
-                  filter: "drop-shadow(0 3px 5px rgba(0,0,0,0.6))",
-                }}
+              <PieceThumb
+                geom={geom}
+                scale={s}
+                url={displayUrl}
+                src={bitmaps?.get(trayDrag.pieceId)}
+                shadow="drop-shadow(0 3px 5px rgba(0,0,0,0.6))"
               />
             </div>
           );
@@ -725,6 +723,7 @@ const PiecesLayer = memo(function PiecesLayer({
   cellW,
   cellH,
   url,
+  bitmaps,
   myId,
   players,
   lite,
@@ -734,6 +733,7 @@ const PiecesLayer = memo(function PiecesLayer({
   cellW: number;
   cellH: number;
   url: string;
+  bitmaps: Map<string, string> | null;
   myId: string;
   players: Record<string, Player>;
   lite: boolean;
@@ -751,6 +751,7 @@ const PiecesLayer = memo(function PiecesLayer({
             top={p.gy * cellH - geom.pad}
             geom={geom}
             url={url}
+            src={bitmaps?.get(p.id)}
             mine={p.heldBy === myId}
             holderColor={p.heldBy ? players[p.heldBy]?.color : undefined}
             lite={lite}
@@ -765,6 +766,8 @@ const PiecesLayer = memo(function PiecesLayer({
 // Deux calques : l'enveloppe porte l'ombre / la couleur du joueur (un filtre
 // sur l'élément découpé serait lui-même découpé, donc invisible), la face
 // porte la découpe et l'image. Seule la face capte le pointeur.
+// Avec un bitmap pré-découpé (forme + ombre déjà dedans), l'enveloppe affiche
+// le bitmap et la face, vide, ne sert plus qu'à capter le pointeur.
 
 interface PieceProps {
   id: string;
@@ -772,6 +775,7 @@ interface PieceProps {
   top: number;
   geom: PieceGeometry;
   url: string;
+  src?: string; // bitmap pré-découpé, sinon rendu CSS (GIF animé)
   mine: boolean;
   holderColor?: string;
   lite: boolean; // GIF animé : pas d'ombre sur les pièces au repos (coûteux)
@@ -783,35 +787,46 @@ const Piece = memo(function Piece({
   top,
   geom,
   url,
+  src,
   mine,
   holderColor,
   lite,
 }: PieceProps) {
   const heldByOther = !!holderColor && !mine;
-  const filter = holderColor
-    ? `drop-shadow(0 0 2px ${holderColor}) drop-shadow(0 0 3px ${holderColor}) drop-shadow(0 4px 6px rgba(0,0,0,0.5))`
-    : lite
-      ? undefined
-      : "drop-shadow(0 1px 2px rgba(0,0,0,0.55))";
+  const glow = holderColor
+    ? `drop-shadow(0 0 2px ${holderColor}) drop-shadow(0 0 3px ${holderColor})`
+    : undefined;
+  const M = src ? SHADOW_MARGIN : 0;
+  const filter = src
+    ? glow
+    : holderColor
+      ? `${glow} drop-shadow(0 4px 6px rgba(0,0,0,0.5))`
+      : lite
+        ? undefined
+        : "drop-shadow(0 1px 2px rgba(0,0,0,0.55))";
   return (
     <div
       className={`piece${mine ? " mine" : ""}`}
       data-piece-id={id}
       style={{
-        left,
-        top,
-        width: geom.boxW,
-        height: geom.boxH,
+        left: left - M,
+        top: top - M,
+        width: geom.boxW + 2 * M,
+        height: geom.boxH + 2 * M,
         filter,
         zIndex: mine ? 1000 : heldByOther ? 500 : 10,
+        ...(src && { backgroundImage: `url(${src})`, backgroundSize: "100% 100%" }),
       }}
     >
       <div
         className="piece-face"
         style={{
-          backgroundImage: `url(${url})`,
-          backgroundSize: `${geom.bgW}px ${geom.bgH}px`,
-          backgroundPosition: `${geom.bgX}px ${geom.bgY}px`,
+          inset: M,
+          ...(!src && {
+            backgroundImage: `url(${url})`,
+            backgroundSize: `${geom.bgW}px ${geom.bgH}px`,
+            backgroundPosition: `${geom.bgX}px ${geom.bgY}px`,
+          }),
           clipPath: geom.clip,
           WebkitClipPath: geom.clip,
           pointerEvents: heldByOther ? "none" : "auto",
@@ -822,12 +837,65 @@ const Piece = memo(function Piece({
   );
 });
 
+// --- Vignette d'une pièce (bac, fantôme de reprise) ---
+
+function PieceThumb({
+  geom,
+  scale,
+  url,
+  src,
+  shadow,
+}: {
+  geom: PieceGeometry;
+  scale: number;
+  url: string;
+  src?: string;
+  shadow: string;
+}) {
+  if (src) {
+    const M = SHADOW_MARGIN * scale;
+    return (
+      <img
+        src={src}
+        alt=""
+        draggable={false}
+        style={{
+          position: "absolute",
+          left: -M,
+          top: -M,
+          width: geom.boxW * scale + 2 * M,
+          height: geom.boxH * scale + 2 * M,
+          pointerEvents: "none",
+        }}
+      />
+    );
+  }
+  return (
+    <div
+      style={{
+        width: geom.boxW,
+        height: geom.boxH,
+        transform: `scale(${scale})`,
+        transformOrigin: "top left",
+        backgroundImage: `url(${url})`,
+        backgroundSize: `${geom.bgW}px ${geom.bgH}px`,
+        backgroundPosition: `${geom.bgX}px ${geom.bgY}px`,
+        clipPath: geom.clip,
+        WebkitClipPath: geom.clip,
+        filter: shadow,
+        pointerEvents: "none",
+      }}
+    />
+  );
+}
+
 // --- Vignette d'une pièce dans le bac ---
 
 function TrayPiece({
   id,
   geom,
   url,
+  src,
   dragging,
   onDown,
   onMove,
@@ -837,6 +905,7 @@ function TrayPiece({
   id: string;
   geom: PieceGeometry;
   url: string;
+  src?: string;
   dragging: boolean;
   onDown: (e: ReactPointerEvent, id: string) => void;
   onMove: (e: ReactPointerEvent) => void;
@@ -857,20 +926,12 @@ function TrayPiece({
       }}
       title="Glisse sur le plateau, ou clic droit pour la remettre en jeu"
     >
-      <div
-        style={{
-          width: geom.boxW,
-          height: geom.boxH,
-          transform: `scale(${s})`,
-          transformOrigin: "top left",
-          backgroundImage: `url(${url})`,
-          backgroundSize: `${geom.bgW}px ${geom.bgH}px`,
-          backgroundPosition: `${geom.bgX}px ${geom.bgY}px`,
-          clipPath: geom.clip,
-          WebkitClipPath: geom.clip,
-          filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.55))",
-          pointerEvents: "none",
-        }}
+      <PieceThumb
+        geom={geom}
+        scale={s}
+        url={url}
+        src={src}
+        shadow="drop-shadow(0 1px 2px rgba(0,0,0,0.55))"
       />
     </div>
   );
