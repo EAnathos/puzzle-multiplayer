@@ -29,7 +29,9 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(
       fetch(request)
         .then((res) => {
-          caches.open(CACHE).then((c) => c.put("/", res.clone()));
+          // Copie prise tout de suite : le corps est lu par la page ensuite.
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put("/", copy));
           return res;
         })
         .catch(() => caches.match("/"))
@@ -43,7 +45,10 @@ self.addEventListener("fetch", (e) => {
       caches.match(request).then((cached) => {
         const network = fetch(request)
           .then((res) => {
-            if (res.ok) caches.open(CACHE).then((c) => c.put(request, res.clone()));
+            if (res.ok) {
+              const copy = res.clone();
+              caches.open(CACHE).then((c) => c.put(request, copy));
+            }
             return res;
           })
           .catch(() => cached);
