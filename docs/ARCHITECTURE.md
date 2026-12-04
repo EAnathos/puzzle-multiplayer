@@ -33,7 +33,7 @@ et [CONCEPT.md](../CONCEPT.md) pour la vision.
 | Rendu plateau | Canvas via **Konva** (ou SVG)  | Bon pour glisser-déposer et beaucoup d'objets. |
 | Temps réel    | **Socket.IO** (client+serveur) | Rooms, reconnexion, fallback intégrés.      |
 | Serveur       | Node.js + Express              | Sert l'app, les images, et héberge Socket.IO. |
-| État          | Objets en mémoire (Map)        | Suffisant pour le MVP ; Redis plus tard.    |
+| État          | Objets en mémoire (Map)        | Suffisant : une seule instance serveur.     |
 | Découpe image | Sharp (serveur) ou CSS/Canvas (client) | Sharp pour prédécouper, CSS pour zéro upload. |
 
 > **Monorepo** simple avec deux packages : `client/` et `server/`, plus un
@@ -185,13 +185,6 @@ ajustée au ratio de l'image.
 - **Import d'image** : limiter taille/format, redimensionner, et si import
   d'URL, se méfier du SSRF (liste blanche ou upload direct).
 - Codes de partie **non devinables** (aléatoire suffisant, ex. 4–6 caractères).
-
-## Mise à l'échelle (plus tard)
-
-- Passer l'état partagé dans **Redis** + adapter Socket.IO (`socket.io-redis`)
-  pour plusieurs instances serveur.
-- Servir images et assets via un **CDN**.
-- Sharding des parties par code si le volume l'exige.
 
 ## Structure de projet proposée
 

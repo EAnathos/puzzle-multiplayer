@@ -12,6 +12,7 @@
     "start": "npm --workspace server run start",
     "serve": "npm run build && npm run start",
     "dev:server": "npm --workspace server run dev",
-    "dev:client": "npm --workspace client run dev"
+    "dev:client": "npm --workspace client run dev",
+    "typecheck": "tsc -p client --noEmit && tsc -p server --noEmit"
   }
 }
