@@ -61,12 +61,8 @@ Trois niveaux, définis par le nombre de pièces :
 
 ## Idées futures (hors MVP)
 
-- Chat texte ou emojis pour communiquer.
-- Rotation des pièces pour plus de difficulté.
 - Zoom / déplacement du plateau.
 - Chronomètre et statistiques de fin (temps, contribution de chacun).
-- Sauvegarde et reprise d'une partie.
-- Effet visuel / son quand une pièce est bien placée.
 
 ## Pistes techniques
 
