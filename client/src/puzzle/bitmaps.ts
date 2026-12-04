@@ -11,6 +11,10 @@ import type { PieceGeometry } from "./shape.ts";
 // Budget mémoire total des bitmaps (pixels), pour les grosses grilles.
 const PIXEL_BUDGET = 16_000_000;
 
+// Canvas en mémoire CPU : avec un canvas GPU, chaque toBlob() relit la carte
+// graphique et fige la page (~0,8 s au lancement d'une partie Difficile).
+const CPU_2D: CanvasRenderingContext2DSettings = { willReadFrequently: true };
+
 // Marge autour de la boîte de la pièce pour que l'ombre ne soit pas rognée.
 export const SHADOW_MARGIN = 4;
 
@@ -49,7 +53,7 @@ export async function buildPieceBitmaps(
   const full = document.createElement("canvas");
   full.width = Math.round(bgW * R);
   full.height = Math.round(bgH * R);
-  full.getContext("2d")!.drawImage(img, 0, 0, full.width, full.height);
+  full.getContext("2d", CPU_2D)!.drawImage(img, 0, 0, full.width, full.height);
 
   const sw = boxW + 2 * M;
   const sh = boxH + 2 * M;
@@ -61,7 +65,7 @@ export async function buildPieceBitmaps(
   const shadow = document.createElement("canvas");
   shadow.width = sw;
   shadow.height = sh;
-  const sctx = shadow.getContext("2d")!;
+  const sctx = shadow.getContext("2d", CPU_2D)!;
   const OFF = 10_000; // forme dessinée hors champ : seule son ombre est visible
   sctx.shadowColor = "rgba(0,0,0,0.55)";
   sctx.shadowBlur = 3;
@@ -83,7 +87,7 @@ export async function buildPieceBitmaps(
     const piece = document.createElement("canvas");
     piece.width = pw;
     piece.height = ph;
-    const pctx = piece.getContext("2d")!;
+    const pctx = piece.getContext("2d", CPU_2D)!;
     pctx.drawImage(shadow, 0, 0, pw, ph);
 
     // 2. Découpe : la portion d'image, masquée par la forme de la pièce.
