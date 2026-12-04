@@ -8,6 +8,7 @@ avec un code et un pseudo, et on voit les curseurs et les pièces bouger en dire
 - **Gameplay** : [docs/GAMEPLAY.md](docs/GAMEPLAY.md)
 - **Architecture** : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - **Feuille de route** : [docs/ROADMAP.md](docs/ROADMAP.md)
+- **Contribuer** : [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Stack
 
