@@ -136,7 +136,8 @@ app.get("/og-image/:code", (req, res) => {
   });
 });
 
-app.get("*", (req, res) => {
+// Express 5 : le joker doit être nommé ; `{…}` inclut aussi la racine « / ».
+app.get("/{*splat}", (req, res) => {
   const html = loadIndex();
   if (!html) return res.status(503).send("Client non buildé (npm run build).");
   res.set("Cache-Control", "no-cache");
